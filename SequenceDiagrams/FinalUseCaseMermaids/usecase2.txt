@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant UI as UI
+    participant CF as CloudFront
+    participant ALB as ALB
+    participant EC2 as EC2
+    participant runpy as run.py
+    participant logsDAO as logsDAO
+    participant bizlogic as bizlogic
+    participant clientDAO as clientDAO
+    participant P as Primary Aurora DB
+    participant S as Secondary Aurora DB
+
+
+    UI->>CF: Create [POST] '/crm-api/v1/clients'
+    CF->>ALB: Forward Request
+    ALB->>EC2: Forward Request
+    EC2->>runpy: Forward Request to port 80
+    runpy->>logsDAO:add_audit_log(log)
+    logsDAO->>P:commit
+    P-->>S:replcate data
+    P-->>logsDAO:return status
+    logsDAO-->>runpy:return success
+    runpy->>runpy:before_every_request()
+    runpy->>bizlogic:return NONE
+    bizlogic->>clientDAO:addClient(client)
+    clientDAO->>clientDAO:db.session.add(client),db.session.add(logs),db.session.commit()
+    clientDAO->>P:commit
+    P-->>S:replicate data
+    P-->>clientDAO:return status 200
+    clientDAO-->>bizlogic:return success
+    bizlogic-->>EC2:return status 201
+    EC2-->>ALB:Forward status
+    ALB-->>CF:Forward status
+    CF-->>UI:Forward status
+    UI->>UI:Display

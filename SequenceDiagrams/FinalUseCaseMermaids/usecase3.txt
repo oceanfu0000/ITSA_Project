@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant UI as UI
+    participant CF as CloudFront
+    participant ALB as ALB
+    participant EC2 as EC2
+    participant runpy as run.py
+    participant logsDAO as logsDAO
+    participant bizlogic as bizlogic
+    participant ExternalEC2 as External EC2
+    participant P as Primary Aurora DB
+    participant S as Secondary Aurora DB
+
+
+    UI->>CF: Fetch [GET] '/transact-api/v1'
+    CF->>ALB: Forward Request
+    ALB->>EC2: Forward Request
+    EC2->>runpy: Forward Request to port 80
+    runpy->>logsDAO:add_audit_log(log)
+    logsDAO->>P:commit
+    P-->>S:replcate data
+    P-->>logsDAO:return status
+    logsDAO-->>runpy:return success
+    runpy->>runpy:before_every_request()
+    runpy->>bizlogic:return NONE
+    bizlogic->>ExternalEC2:Fetch [GET] '/transact-api/v1/get-all'
+    ExternalEC2-->>bizlogic:return JSON
+    bizlogic-->>EC2:return status 200 & JSON
+    EC2-->>ALB:Forward status & JSON
+    ALB-->>CF:Forward status & JSON
+    CF-->>UI:Forward status & JSON
+    UI->>UI:Display

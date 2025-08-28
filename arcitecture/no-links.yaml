@@ -1,0 +1,28 @@
+Diagram:
+  DefinitionFiles:
+    - Type: URL
+      Url: "https://raw.githubusercontent.com/awslabs/diagram-as-code/main/definitions/definition-for-aws-icons-light.yaml"
+
+  Resources:
+    Canvas:
+      Type: AWS::Diagram::Canvas
+      Direction: vertical
+      Children:
+        - User
+        - S3Bucket
+
+    User:
+      Type: AWS::Diagram::Resource
+      Preset: User
+
+    S3Bucket:
+      Type: AWS::S3::Bucket
+
+  Links:
+    - Source: User
+      SourcePosition: S
+      Target: S3Bucket
+      TargetPosition: N
+      TargetArrowHead:
+        Type: Open
+      Type: straight

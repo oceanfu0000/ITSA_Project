@@ -1,0 +1,27 @@
+``` mermaid
+sequenceDiagram
+	participant Agent
+	participant APIGateway
+	participant lb as Load Balancer
+	participant EC2 as CRM <br> Service
+	participant db as AuroraDB
+	participant Backup as Secondary <br> AuroraDB
+	Participant ses as Simple Email <br> Service
+	Participant sms as Simple Messaging <br> Service
+	
+	Agent ->> APIGateway: Request to update client information
+	APIGateway ->> lb: Forward request
+	lb ->> EC2: Forward request
+	EC2 ->> EC2: Validate fields
+	EC2 ->> db: Update Client Information <br> and Log update request
+	db --) EC2: Success
+	db -) Backup : Replication
+	EC2 -) ses: Send email to client
+	EC2 --) lb: Return Success status (200)
+	lb --) APIGateway: Return Success status (200)
+	APIGateway --) Agent: Update successfully created
+	ses ->> ses: Sends email
+	ses -) sms: Email successfully <br> sent
+	sms -) EC2: Email successfully sent
+	EC2 ->> db: Update client log
+```

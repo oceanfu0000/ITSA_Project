@@ -1,0 +1,471 @@
+Diagram:
+  DefinitionFiles:
+    - Type: URL
+      Url: "https://raw.githubusercontent.com/awslabs/diagram-as-code/main/definitions/definition-for-aws-icons-light.yaml"
+
+  Resources:
+    Canvas:
+      Type: AWS::Diagram::Canvas
+      Direction: vertical
+      Children:
+        - User
+        - SecurityStack
+        - AWSCloud
+        - SecurityServicesStack
+
+    User:
+      Type: AWS::Diagram::Resource
+      Preset: User
+
+    # Security Stack (outside cloud)
+    SecurityStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 150
+      Children:
+        - RouteShield
+        - WAFShield
+        - SFTPServer
+
+    WAFShield:
+      Type: AWS::WAF
+      Label: WAF Shield
+      Color: "#9747FF"
+
+    RouteShield:
+      Type: AWS::Route53::HostedZone
+      Label: Route 53
+      Color: "#9747FF"
+
+    # Main Cloud Resources
+    AWSCloud:
+      Type: AWS::Diagram::Cloud
+      Direction: vertical
+      Preset: AWSCloudNoLogo
+      Align: center
+      Children:
+        - Region
+
+    # Region Container
+    Region:
+      Type: AWS::Diagram::Resource
+      Preset: Region
+      Direction: vertical
+      Children:
+        - TopServicesStack
+        - MidServicesStack
+        - VPC
+
+    # Top Level Services Stack
+    TopServicesStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 100
+      Children:
+        - Cognito
+        - APIGatewayService
+        - WAF
+        - S3Website
+
+    # Middle Services Stack
+    MidServicesStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 150
+      Children:
+        - S3ClientDocs
+        - ApplicationLoadBalancer
+
+    # Top Level Services
+    Cognito:
+      Type: AWS::Cognito::UserPool
+      Label: Cognito
+      Color: "#E93939"
+
+    APIGatewayService:
+      Type: AWS::ApiGateway
+      Label: API Gateway
+      Color: "#9747FF"
+
+    WAF:
+      Type: AWS::WAF
+      Label: WAF
+      Color: "#E93939"
+    
+    S3Website:
+      Type: AWS::S3::Bucket
+      Label: S3 for Website
+      Color: "#DD3522"
+
+    # Load Balancer
+    ApplicationLoadBalancer:
+      Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+      Label: Application Load Balancer
+      Color: "#F58536"
+
+    # Left S3 Bucket
+    S3ClientDocs:
+      Type: AWS::S3::Bucket
+      Label: S3 for client documents
+      Color: "#DD3522"
+
+    # VPC Container
+    VPC:
+      Type: AWS::EC2::VPC
+      Direction: vertical
+      Label: VPC
+      Children:
+        - MicroservicesStack
+        - MessagingStack
+
+    # Microservices Stack
+    MicroservicesStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 200
+      Children:
+        - CRMMicroservice
+        - TransactionMicroservice
+
+    # Messaging Stack
+    MessagingStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 100
+      Children:
+        - SQS
+        - SES
+
+    # CRM Microservice
+    # CRMMicroservice:
+    #   Type: AWS::Diagram::Resource
+    #   Label: CRM Microservice
+    #   Direction: vertical
+    #   Children:
+    #     - CRMZonesStack
+    #     - CRMDatabaseStack
+    
+    # # CRM Zones Stack
+    # CRMZonesStack:
+    #   Type: AWS::Diagram::HorizontalStack
+    #   Spacing: 100
+    #   Children:
+    #     - CRMZoneA
+    #     - CRMZoneB
+
+    # CRMZoneA:
+    #   Type: AWS::Diagram::Resource
+    #   Label: Availability Zone A
+    #   Direction: vertical
+    #   Children:
+    #     - CRMEC2A
+
+    CRMZoneB:
+      Type: AWS::Diagram::Resource
+      Label: Availability Zone B
+      Direction: vertical
+      Children:
+        - CRMEC2B
+    
+    CRMAutoScalingA:
+      Type: AWS::AutoScaling::AutoScalingGroup
+      Children:
+        - CRMEC2A
+        - CRMEC2B
+    
+    CRMEC2A:
+      Type: AWS::EC2::Instance
+    
+    CRMEC2B:
+      Type: AWS::EC2::Instance
+    
+    # CRM Database Stack
+    CRMDatabaseStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 100
+      Children:
+        - PrimaryAurora
+        - SecondaryAurora
+
+    PrimaryAurora:
+      Type: AWS::RDS::DBInstance
+      Label: Primary AuroraDB
+      Color: "#3B48CC"
+    
+    SecondaryAurora:
+      Type: AWS::RDS::DBInstance
+      Label: Secondary AuroraDB
+      Color: "#3B48CC"
+
+    # Transaction Microservice
+    TransactionMicroservice:
+      Type: AWS::Diagram::Resource
+      Label: Transaction Microservice
+      Direction: vertical
+      Children:
+        - TransactionZonesStack
+        - TransactionDatabaseStack
+
+    # Transaction Zones Stack
+    TransactionZonesStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 100
+      Children:
+        - TransactionZoneA
+        - TransactionZoneB
+
+    TransactionZoneA:
+      Type: AWS::Diagram::Resource
+      Label: Availability Zone A
+      Direction: vertical
+      Children:
+        - TransactionAutoScalingA
+        - TransactionEC2A
+
+    TransactionZoneB:
+      Type: AWS::Diagram::Resource
+      Label: Availability Zone B
+      Direction: vertical
+      Children:
+        - TransactionEC2B
+
+    TransactionAutoScalingA:
+      Type: AWS::AutoScaling::AutoScalingGroup
+      Label: Auto Scaling group
+      Color: "#F58536"
+
+    TransactionEC2A:
+      Type: AWS::EC2::Instance
+      Label: EC2
+      Color: "#F58536"
+
+    TransactionEC2B:
+      Type: AWS::EC2::Instance
+      Label: EC2
+      Color: "#F58536"
+
+    # Transaction Database Stack
+    TransactionDatabaseStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 100
+      Children:
+        - PrimaryDynamoDB
+        - SecondaryDynamoDB
+
+    PrimaryDynamoDB:
+      Type: AWS::DynamoDB::Table
+      Label: Primary DynamoDB
+      Color: "#3B48CC"
+
+    SecondaryDynamoDB:
+      Type: AWS::DynamoDB::Table
+      Label: Secondary DynamoDB
+      Color: "#3B48CC"
+
+    # Messaging Layer Services
+    SQS:
+      Type: AWS::SQS::Queue
+      Label: Simple Queue System
+      Color: "#CC3295"
+
+    SES:
+      Type: AWS::SES
+      Label: Simple Email Service
+      Color: "#3B48CC"
+
+    # Right Side Services Stack
+    SFTPServer:
+      Type: AWS::Diagram::Resource
+      Label: SFTP Server
+      Color: "#3F8624"
+
+    S3SFTP:
+      Type: AWS::S3::Bucket
+      Label: S3 for SFTP
+      Color: "#DD3522"
+
+    # Security Services Stack
+    SecurityServicesStack:
+      Type: AWS::Diagram::HorizontalStack
+      Spacing: 100
+      Children:
+        - S3SFTP
+        - KeyManagementService
+        - TLSCertificateManager
+        - CloudWatch
+
+    # Security Services
+    KeyManagementService:
+      Type: AWS::KMS
+      Label: Key Management Service
+      Color: "#DD3522"
+
+    TLSCertificateManager:
+      Type: AWS::CertificateManager
+      Label: TLS Certificate Manager
+      Color: "#DD3522"
+
+    CloudWatch:
+      Type: AWS::CloudWatch::Alarm
+      Label: Cloud Watch
+      Color: "#DD3522"
+
+  # Links:
+  #   # User connections
+  #   - Source: User
+  #     SourcePosition: S
+  #     Target: WAFShield
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: straight
+
+  #   - Source: User
+  #     SourcePosition: S
+  #     Target: RouteShield
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: straight
+
+  #   - Source: User
+  #     SourcePosition: S
+  #     Target: APIGatewayService
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+
+  #   # Top level routing
+  #   - Source: WAFShield
+  #     SourcePosition: S
+  #     Target: S3Website
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+
+  #   - Source: RouteShield
+  #     SourcePosition: S
+  #     Target: Cognito
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+
+  #   - Source: APIGatewayService
+  #     SourcePosition: E
+  #     Target: Cognito
+  #     TargetPosition: W
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+      
+  #   - Source: APIGatewayService
+  #     SourcePosition: S
+  #     Target: ApplicationLoadBalancer
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: straight
+  #     Labels:
+  #       Target:
+  #         Title: "Pushes new transactions"
+
+  #   # Lambda connections
+  #   - Source: ScheduledLambda
+  #     SourcePosition: W
+  #     Target: ApplicationLoadBalancer
+  #     TargetPosition: E
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+
+  #   - Source: SFTPServer
+  #     SourcePosition: W
+  #     Target: ScheduledLambda
+  #     TargetPosition: E
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+  #     Labels:
+  #       TargetRight:
+  #         Title: "Gets files"
+
+  #   # Service tier connections
+  #   - Source: ApplicationLoadBalancer
+  #     SourcePosition: SW
+  #     Target: CRMMicroservice
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+
+  #   - Source: ApplicationLoadBalancer
+  #     SourcePosition: SE
+  #     Target: TransactionMicroservice
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+
+  #   # Database replication links
+  #   - Source: PrimaryAurora
+  #     SourcePosition: E
+  #     Target: SecondaryAurora
+  #     TargetPosition: W
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: horizontal
+  #     Labels:
+  #       SourceCenter:
+  #         Title: "Replication"
+
+  #   - Source: PrimaryDynamoDB
+  #     SourcePosition: E
+  #     Target: SecondaryDynamoDB
+  #     TargetPosition: W
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: horizontal
+  #     Labels:
+  #       SourceCenter:
+  #         Title: "Replication"
+
+  #   # Messaging connections
+  #   - Source: SQS
+  #     SourcePosition: E
+  #     Target: SES
+  #     TargetPosition: W
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: horizontal
+  #     Labels:
+  #       TargetBottom:
+  #         Title: "Sends Emails"
+
+  #   - Source: CRMMicroservice
+  #     SourcePosition: S
+  #     Target: SQS
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+  #     Labels:
+  #       TargetBottom:
+  #         Title: "Subscribes"
+
+  #   - Source: SQS
+  #     SourcePosition: N
+  #     Target: CRMMicroservice
+  #     TargetPosition: S
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal
+  #     Labels:
+  #       TargetBottom:
+  #         Title: "Pushes Email Status"
+    
+  #   # SFTP connections
+  #   - Source: SFTPServer
+  #     SourcePosition: S
+  #     Target: S3SFTP
+  #     TargetPosition: N
+  #     TargetArrowHead:
+  #       Type: Open
+  #     Type: orthogonal

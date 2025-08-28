@@ -1,0 +1,46 @@
+name: Deploy Transaction Service to EC2
+
+on:
+  push:
+    branches:
+      - "master"
+      - "TransactionsMS"
+    paths:
+      - "transaction_service/**"
+
+jobs:
+  transactions:
+    name: Deploy to transact-server EC2
+    runs-on: [self-hosted]
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.AWS_SSH_KEY }}" > ~/.ssh/ec2_key.pem
+          chmod 600 ~/.ssh/ec2_key.pem
+          # Add SSH config to force port 22
+          echo -e "Host ${{ secrets.AWS_EC2_TRANSACT_SERVER_HOST }}\n\tPort 22\n\tStrictHostKeyChecking no" > ~/.ssh/config
+          ssh-keyscan -H -p 22 ${{ secrets.AWS_EC2_TRANSACT_SERVER_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy Transaction Service
+        run: |
+          echo "Deploying Transaction Service..."
+          # Create deployment directory if it doesn't exist
+          ssh -i ~/.ssh/ec2_key.pem ubuntu@${{ secrets.AWS_EC2_TRANSACT_SERVER_HOST }} "mkdir -p ~/transaction_service"
+          
+          # Copy files to EC2
+          scp -i ~/.ssh/ec2_key.pem -r ./transaction_service/* ubuntu@${{ secrets.AWS_EC2_TRANSACT_SERVER_HOST }}:~/transaction_service/
+          
+          # Install dependencies and restart service
+          ssh -i ~/.ssh/ec2_key.pem ubuntu@${{ secrets.AWS_EC2_TRANSACT_SERVER_HOST }} "cd ~/transaction_service && pip install -r requirements.txt"
+          
+          # Stop any existing Flask processes
+          echo "Stopping any existing Flask processes..."
+          ssh -i ~/.ssh/ec2_key.pem ubuntu@${{ secrets.AWS_EC2_TRANSACT_SERVER_HOST }} "sudo pkill -f transaction.py"
